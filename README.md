@@ -1,4 +1,6 @@
 # Bowen University Iwo CBT System - Offline Version
+## Designed & Developed by: Ayanlowo Olatunji Ayobami
+### Contact: +2347038193753
 
 A complete Computer-Based Testing (CBT) system that runs offline on Windows, Mac, or Linux. No internet connection or Python installation required!
 

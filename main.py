@@ -1,3 +1,10 @@
+"""
+Bowen University Iwo CBT System - Offline Desktop Version
+========================================================
+Designed & Developed by: Ayanlowo Olatunji Ayobami
+Contact: +2347038193753
+"""
+
 from flask import Flask, render_template, redirect, url_for, request, flash, jsonify, session
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import LoginManager, login_user, logout_user, login_required, current_user
