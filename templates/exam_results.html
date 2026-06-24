@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}Exam Results - Bowen University Iwo CBT{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('teacher_dashboard') }}">Dashboard</a></li>
+            <li class="breadcrumb-item">{{ exam.title }}</li>
+            <li class="breadcrumb-item active">Results</li>
+        </ol>
+    </nav>
+
+    <div class="card">
+        <div class="card-header">
+            <h4 class="mb-0">
+                <i class="fas fa-chart-bar me-2"></i>{{ exam.title }} - Results
+            </h4>
+        </div>
+        <div class="card-body">
+            {% if attempts %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Score</th>
+                            <th>Percentage</th>
+                            <th>Status</th>
+                            <th>Started</th>
+                            <th>Submitted</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for attempt in attempts %}
+                        <tr>
+                            <td>
+                                <i class="fas fa-user me-2 text-primary"></i>
+                                {{ attempt.student.username }}
+                            </td>
+                            <td>
+                                <strong>{{ attempt.score }}</strong> / {{ attempt.total_marks }}
+                            </td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="progress flex-grow-1 me-2" style="height: 8px;">
+                                        <div class="progress-bar {% if attempt.percentage >= 60 %}bg-success{% elif attempt.percentage >= 40 %}bg-warning{% else %}bg-danger{% endif %}" 
+                                             style="width: {{ attempt.percentage }}%"></div>
+                                    </div>
+                                    <span class="text-muted">{{ "%.1f"|format(attempt.percentage) }}%</span>
+                                </div>
+                            </td>
+                            <td>
+                                {% if attempt.percentage >= 60 %}
+                                <span class="badge bg-success">Passed</span>
+                                {% else %}
+                                <span class="badge bg-danger">Failed</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ attempt.started_at.strftime('%b %d, %Y %H:%M') }}</td>
+                            <td>{{ attempt.submitted_at.strftime('%b %d, %Y %H:%M') if attempt.submitted_at else '-' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="row mt-4">
+                <div class="col-md-4">
+                    <div class="stat-card">
+                        <div class="stat-content">
+                            <h3>{{ attempts|length }}</h3>
+                            <p>Total Attempts</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="stat-card">
+                        <div class="stat-content">
+                            <h3>{{ "%.1f"|format(attempts|sum(attribute='percentage') / attempts|length) }}%</h3>
+                            <p>Average Score</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="stat-card">
+                        <div class="stat-content">
+                            <h3>{{ attempts|selectattr('percentage', '>=', 60)|list|length }}</h3>
+                            <p>Passed</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-users text-muted" style="font-size: 4rem;"></i>
+                <h4 class="text-muted mt-3">No attempts yet</h4>
+                <p>Students haven't taken this exam yet.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

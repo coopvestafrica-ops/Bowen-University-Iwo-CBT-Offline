@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Register - Bowen University Iwo CBT{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-header">
+            <div class="auth-icon">
+                <i class="fas fa-user-plus"></i>
+            </div>
+            <h2>Bowen University Iwo</h2>
+            <p>Create Account - Computer-Based Testing System</p>
+        </div>
+        
+        <form method="POST" class="auth-form">
+            <div class="form-group">
+                <label for="username" class="form-label">
+                    <i class="fas fa-user me-2"></i>Username
+                </label>
+                <input type="text" class="form-control" id="username" name="username" required autofocus>
+            </div>
+            
+            <div class="form-group">
+                <label for="email" class="form-label">
+                    <i class="fas fa-envelope me-2"></i>Email Address
+                </label>
+                <input type="email" class="form-control" id="email" name="email" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="password" class="form-label">
+                    <i class="fas fa-lock me-2"></i>Password
+                </label>
+                <input type="password" class="form-control" id="password" name="password" required>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">
+                    <i class="fas fa-user-tag me-2"></i>I am a
+                </label>
+                <div class="role-selector">
+                    <input type="radio" class="btn-check" name="role" id="student" value="student" checked>
+                    <label class="btn btn-outline-primary" for="student">
+                        <i class="fas fa-user-graduate me-2"></i>Student
+                    </label>
+                    
+                    <input type="radio" class="btn-check" name="role" id="teacher" value="teacher">
+                    <label class="btn btn-outline-primary" for="teacher">
+                        <i class="fas fa-chalkboard-teacher me-2"></i>Teacher
+                    </label>
+                </div>
+            </div>
+            
+            <button type="submit" class="btn btn-primary btn-auth">
+                <i class="fas fa-user-plus me-2"></i>Create Account
+            </button>
+        </form>
+        
+        <div class="auth-footer">
+            <p>Already have an account? <a href="{{ url_for('login') }}">Sign in here</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}Teacher Dashboard - Bowen University Iwo CBT{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">
+                <i class="fas fa-chalkboard-teacher me-2 text-primary"></i>
+                Teacher Dashboard
+            </h2>
+            <p class="text-muted mb-0">Welcome back, {{ current_user.username }}!</p>
+        </div>
+        <a href="{{ url_for('create_exam') }}" class="btn btn-primary">
+            <i class="fas fa-plus-circle me-2"></i>Create New Exam
+        </a>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-icon bg-primary-light">
+                    <i class="fas fa-file-alt text-primary"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>{{ exams|length }}</h3>
+                    <p>Total Exams</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-icon bg-success-light">
+                    <i class="fas fa-check-circle text-success"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>{{ exams|selectattr('is_active')|list|length }}</h3>
+                    <p>Active Exams</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-icon bg-warning-light">
+                    <i class="fas fa-question-circle text-warning"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>{{ exams|sum(attribute='questions|length') }}</h3>
+                    <p>Total Questions</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">
+                <i class="fas fa-list me-2"></i>Your Exams
+            </h5>
+        </div>
+        <div class="card-body">
+            {% if exams %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Exam Title</th>
+                            <th>Questions</th>
+                            <th>Total Marks</th>
+                            <th>Duration</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for exam in exams %}
+                        <tr>
+                            <td>
+                                <strong>{{ exam.title }}</strong>
+                                {% if exam.description %}
+                                <br><small class="text-muted">{{ exam.description[:50] }}{% if exam.description|length > 50 %}...{% endif %}</small>
+                                {% endif %}
+                            </td>
+                            <td>{{ exam.questions|length }}</td>
+                            <td>{{ exam.total_marks }}</td>
+                            <td>{{ exam.duration }} min</td>
+                            <td>
+                                {% if exam.is_active %}
+                                <span class="badge bg-success">Active</span>
+                                {% else %}
+                                <span class="badge bg-secondary">Inactive</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <a href="{{ url_for('manage_exam', exam_id=exam.id) }}" class="btn btn-outline-primary" title="Manage">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <a href="{{ url_for('exam_results', exam_id=exam.id) }}" class="btn btn-outline-info" title="Results">
+                                        <i class="fas fa-chart-bar"></i>
+                                    </a>
+                                    <form action="{{ url_for('delete_exam', exam_id=exam.id) }}" method="POST" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this exam?');">
+                                        <button type="submit" class="btn btn-outline-danger" title="Delete">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-inbox text-muted" style="font-size: 4rem;"></i>
+                <h4 class="text-muted mt-3">No exams yet</h4>
+                <p>Create your first exam to get started!</p>
+                <a href="{{ url_for('create_exam') }}" class="btn btn-primary">
+                    <i class="fas fa-plus-circle me-2"></i>Create Exam
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

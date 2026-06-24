@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+
+{% block title %}Exam Result - Bowen University Iwo CBT{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('student_dashboard') }}">Dashboard</a></li>
+            <li class="breadcrumb-item">{{ exam.title }}</li>
+            <li class="breadcrumb-item active">Result</li>
+        </ol>
+    </nav>
+
+    <!-- Score Card -->
+    <div class="row justify-content-center mb-4">
+        <div class="col-lg-6">
+            <div class="result-card text-center">
+                <h3 class="mb-3">{{ exam.title }}</h3>
+                
+                <div class="score-circle {% if attempt.percentage >= 60 %}passed{% else %}failed{% endif %}">
+                    <span class="score-value">{{ "%.1f"|format(attempt.percentage) }}%</span>
+                </div>
+                
+                <div class="score-details mt-4">
+                    <div class="row">
+                        <div class="col-4">
+                            <div class="stat-box">
+                                <i class="fas fa-check-circle text-success"></i>
+                                <h4>{{ attempt.score }}</h4>
+                                <small>Correct</small>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="stat-box">
+                                <i class="fas fa-times-circle text-danger"></i>
+                                <h4>{{ attempt.total_marks - attempt.score }}</h4>
+                                <small>Wrong</small>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="stat-box">
+                                <i class="fas fa-star text-warning"></i>
+                                <h4>{{ attempt.total_marks }}</h4>
+                                <small>Total</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="result-badge mt-4">
+                    {% if attempt.percentage >= 60 %}
+                    <span class="badge bg-success fs-5">
+                        <i class="fas fa-trophy me-2"></i>Congratulations! You Passed!
+                    </span>
+                    {% else %}
+                    <span class="badge bg-danger fs-5">
+                        <i class="fas fa-times-circle me-2"></i>Sorry! You Did Not Pass
+                    </span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Answer Review -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">
+                <i class="fas fa-list-check me-2"></i>Answer Review
+            </h5>
+        </div>
+        <div class="card-body">
+            {% for question in exam.questions %}
+            <div class="review-question mb-4 {% if loop.last %}mb-0{% endif %}">
+                <div class="d-flex align-items-start">
+                    <div class="review-status {% if answers.get(question.id) and answers.get(question.id).is_correct %}correct{% else %}incorrect{% endif %}">
+                        {% if answers.get(question.id) and answers.get(question.id).is_correct %}
+                        <i class="fas fa-check"></i>
+                        {% else %}
+                        <i class="fas fa-times"></i>
+                        {% endif %}
+                    </div>
+                    <div class="flex-grow-1">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h6 class="mb-0">Question {{ loop.index }}</h6>
+                            <span class="badge bg-warning text-dark">{{ question.marks }} mark{% if question.marks > 1 %}s{% endif %}</span>
+                        </div>
+                        <p class="mb-3"><strong>{{ question.question_text }}</strong></p>
+                        
+                        <div class="options-review">
+                            <div class="option-review {% if question.correct_option == 'A' %}correct-answer{% endif %} {% if answers.get(question.id) and answers.get(question.id).selected_option == 'A' and question.correct_option != 'A' %}wrong-answer{% endif %}">
+                                <span class="option-letter">A</span>
+                                <span>{{ question.option_a }}</span>
+                                {% if question.correct_option == 'A' %}
+                                <i class="fas fa-check-circle text-success ms-2"></i>
+                                {% elif answers.get(question.id) and answers.get(question.id).selected_option == 'A' %}
+                                <i class="fas fa-times-circle text-danger ms-2"></i>
+                                {% endif %}
+                            </div>
+                            <div class="option-review {% if question.correct_option == 'B' %}correct-answer{% endif %} {% if answers.get(question.id) and answers.get(question.id).selected_option == 'B' and question.correct_option != 'B' %}wrong-answer{% endif %}">
+                                <span class="option-letter">B</span>
+                                <span>{{ question.option_b }}</span>
+                                {% if question.correct_option == 'B' %}
+                                <i class="fas fa-check-circle text-success ms-2"></i>
+                                {% elif answers.get(question.id) and answers.get(question.id).selected_option == 'B' %}
+                                <i class="fas fa-times-circle text-danger ms-2"></i>
+                                {% endif %}
+                            </div>
+                            <div class="option-review {% if question.correct_option == 'C' %}correct-answer{% endif %} {% if answers.get(question.id) and answers.get(question.id).selected_option == 'C' and question.correct_option != 'C' %}wrong-answer{% endif %}">
+                                <span class="option-letter">C</span>
+                                <span>{{ question.option_c }}</span>
+                                {% if question.correct_option == 'C' %}
+                                <i class="fas fa-check-circle text-success ms-2"></i>
+                                {% elif answers.get(question.id) and answers.get(question.id).selected_option == 'C' %}
+                                <i class="fas fa-times-circle text-danger ms-2"></i>
+                                {% endif %}
+                            </div>
+                            <div class="option-review {% if question.correct_option == 'D' %}correct-answer{% endif %} {% if answers.get(question.id) and answers.get(question.id).selected_option == 'D' and question.correct_option != 'D' %}wrong-answer{% endif %}">
+                                <span class="option-letter">D</span>
+                                <span>{{ question.option_d }}</span>
+                                {% if question.correct_option == 'D' %}
+                                <i class="fas fa-check-circle text-success ms-2"></i>
+                                {% elif answers.get(question.id) and answers.get(question.id).selected_option == 'D' %}
+                                <i class="fas fa-times-circle text-danger ms-2"></i>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        {% if not answers.get(question.id) or not answers.get(question.id).selected_option %}
+                        <div class="mt-2">
+                            <span class="badge bg-secondary">
+                                <i class="fas fa-minus-circle me-1"></i>Not answered
+                            </span>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="text-center mt-4">
+        <a href="{{ url_for('student_dashboard') }}" class="btn btn-primary btn-lg">
+            <i class="fas fa-home me-2"></i>Back to Dashboard
+        </a>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}Student Dashboard - Bowen University Iwo CBT{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">
+                <i class="fas fa-user-graduate me-2 text-primary"></i>
+                Student Dashboard
+            </h2>
+            <p class="text-muted mb-0">Welcome, {{ current_user.username }}!</p>
+        </div>
+    </div>
+
+    {% if in_progress %}
+    <div class="alert alert-warning alert-dismissible fade show" role="alert">
+        <i class="fas fa-exclamation-triangle me-2"></i>
+        <strong>You have an exam in progress!</strong>
+        <a href="{{ url_for('exam_info', exam_id=in_progress.exam_id) }}" class="alert-link">
+            Continue where you left off
+        </a>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    {% endif %}
+
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-icon bg-primary-light">
+                    <i class="fas fa-file-alt text-primary"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>{{ exams|length }}</h3>
+                    <p>Available Exams</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-icon bg-success-light">
+                    <i class="fas fa-check-circle text-success"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>{{ completed_exam_ids|length }}</h3>
+                    <p>Completed</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-icon bg-warning-light">
+                    <i class="fas fa-clock text-warning"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>{{ exams|length - completed_exam_ids|length }}</h3>
+                    <p>Remaining</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">
+                <i class="fas fa-list me-2"></i>Available Exams
+            </h5>
+        </div>
+        <div class="card-body">
+            {% if exams %}
+            <div class="row">
+                {% for exam in exams %}
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="exam-card">
+                        <div class="exam-card-header">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <h5 class="exam-title">{{ exam.title }}</h5>
+                                {% if exam.id in completed_exam_ids %}
+                                <span class="badge bg-success">Completed</span>
+                                {% endif %}
+                            </div>
+                            {% if exam.description %}
+                            <p class="exam-description">{{ exam.description }}</p>
+                            {% endif %}
+                        </div>
+                        <div class="exam-card-body">
+                            <div class="exam-info">
+                                <div class="info-item">
+                                    <i class="fas fa-question-circle"></i>
+                                    <span>{{ exam.questions|length }} Questions</span>
+                                </div>
+                                <div class="info-item">
+                                    <i class="fas fa-star"></i>
+                                    <span>{{ exam.total_marks }} Marks</span>
+                                </div>
+                                <div class="info-item">
+                                    <i class="fas fa-clock"></i>
+                                    <span>{{ exam.duration }} Minutes</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="exam-card-footer">
+                            {% if exam.id in completed_exam_ids %}
+                            <a href="{{ url_for('exam_result', exam_id=exam.id) }}" class="btn btn-outline-info btn-sm w-100">
+                                <i class="fas fa-eye me-1"></i>View Result
+                            </a>
+                            {% else %}
+                            <a href="{{ url_for('exam_info', exam_id=exam.id) }}" class="btn btn-primary btn-sm w-100">
+                                <i class="fas fa-play me-1"></i>Start Exam
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-inbox text-muted" style="font-size: 4rem;"></i>
+                <h4 class="text-muted mt-3">No exams available</h4>
+                <p>Check back later for new exams!</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

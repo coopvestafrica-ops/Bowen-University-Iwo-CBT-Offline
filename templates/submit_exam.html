@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}Submit Exam - Bowen University Iwo CBT{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card text-center">
+                <div class="card-body py-5">
+                    <div class="submit-icon mb-4">
+                        <i class="fas fa-paper-plane"></i>
+                    </div>
+                    <h3>Submit Your Exam?</h3>
+                    <p class="text-muted mb-4">Are you sure you want to submit your exam? This action cannot be undone.</p>
+                    
+                    <div class="d-flex justify-content-center gap-3">
+                        <a href="{{ url_for('take_exam', exam_id=exam_id) }}" class="btn btn-secondary btn-lg">
+                            <i class="fas fa-arrow-left me-2"></i>Go Back
+                        </a>
+                        <form action="{{ url_for('submit_exam', exam_id=exam_id) }}" method="POST" class="d-inline">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="fas fa-check me-2"></i>Submit Exam
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

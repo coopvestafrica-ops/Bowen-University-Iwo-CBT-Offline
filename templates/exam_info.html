@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}{{ exam.title }} - Bowen University Iwo CBT{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('student_dashboard') }}">Dashboard</a></li>
+            <li class="breadcrumb-item active">{{ exam.title }}</li>
+        </ol>
+    </nav>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card exam-info-card">
+                <div class="card-header text-center">
+                    <h3 class="mb-0">
+                        <i class="fas fa-file-alt me-2 text-primary"></i>{{ exam.title }}
+                    </h3>
+                </div>
+                <div class="card-body">
+                    {% if exam.description %}
+                    <p class="text-muted text-center mb-4">{{ exam.description }}</p>
+                    {% endif %}
+
+                    <div class="exam-details-grid">
+                        <div class="detail-item">
+                            <div class="detail-icon">
+                                <i class="fas fa-question-circle text-primary"></i>
+                            </div>
+                            <div class="detail-content">
+                                <span class="detail-label">Questions</span>
+                                <span class="detail-value">{{ exam.questions|length }}</span>
+                            </div>
+                        </div>
+
+                        <div class="detail-item">
+                            <div class="detail-icon">
+                                <i class="fas fa-star text-warning"></i>
+                            </div>
+                            <div class="detail-content">
+                                <span class="detail-label">Total Marks</span>
+                                <span class="detail-value">{{ exam.total_marks }}</span>
+                            </div>
+                        </div>
+
+                        <div class="detail-item">
+                            <div class="detail-icon">
+                                <i class="fas fa-clock text-info"></i>
+                            </div>
+                            <div class="detail-content">
+                                <span class="detail-label">Duration</span>
+                                <span class="detail-value">{{ exam.duration }} Minutes</span>
+                            </div>
+                        </div>
+
+                        <div class="detail-item">
+                            <div class="detail-icon">
+                                <i class="fas fa-check-circle text-success"></i>
+                            </div>
+                            <div class="detail-content">
+                                <span class="detail-label">Passing Score</span>
+                                <span class="detail-value">60%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="instructions-box mt-4">
+                        <h5>
+                            <i class="fas fa-info-circle me-2"></i>Instructions
+                        </h5>
+                        <ul>
+                            <li>Read each question carefully before selecting your answer</li>
+                            <li>You can navigate between questions using the question panel</li>
+                            <li>Your answers are saved automatically</li>
+                            <li>The exam will auto-submit when time runs out</li>
+                            <li>Once submitted, you cannot change your answers</li>
+                            <li>Make sure you have a stable internet connection</li>
+                        </ul>
+                    </div>
+
+                    {% if existing_attempt %}
+                    <div class="alert alert-info mt-4">
+                        <i class="fas fa-info-circle me-2"></i>
+                        You have already completed this exam. Your score: 
+                        <strong>{{ existing_attempt.score }}/{{ existing_attempt.total_marks }}</strong>
+                        ({{ "%.1f"|format(existing_attempt.percentage) }}%)
+                    </div>
+                    <a href="{{ url_for('exam_result', exam_id=exam.id) }}" class="btn btn-info w-100">
+                        <i class="fas fa-eye me-2"></i>View Your Result
+                    </a>
+                    {% elif in_progress %}
+                    <div class="alert alert-warning mt-4">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        You have an exam in progress. Click below to continue.
+                    </div>
+                    <form action="{{ url_for('start_exam', exam_id=exam.id) }}" method="POST">
+                        <button type="submit" class="btn btn-warning w-100">
+                            <i class="fas fa-play me-2"></i>Continue Exam
+                        </button>
+                    </form>
+                    {% else %}
+                    <form action="{{ url_for('start_exam', exam_id=exam.id) }}" method="POST" class="mt-4">
+                        <button type="submit" class="btn btn-primary btn-lg w-100">
+                            <i class="fas fa-play me-2"></i>Start Exam
+                        </button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

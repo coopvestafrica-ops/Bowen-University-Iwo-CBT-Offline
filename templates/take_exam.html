@@ -1,0 +1,287 @@
+{% extends "base.html" %}
+
+{% block title %}Take Exam - Bowen University Iwo CBT{% endblock %}
+
+{% block extra_css %}
+<style>
+    body { background: #f8fafc; }
+    .exam-container { display: flex; gap: 20px; max-width: 1400px; margin: 0 auto; }
+    .question-panel { width: 280px; flex-shrink: 0; }
+    .question-main { flex: 1; }
+    
+    .timer-display {
+        position: fixed;
+        top: 80px;
+        right: 30px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 15px 25px;
+        border-radius: 50px;
+        font-size: 1.5rem;
+        font-weight: 700;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        z-index: 100;
+    }
+    .timer-warning { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+    .timer-danger { background: linear-gradient(135deg, #ff0844 0%, #ffb199 100%); animation: pulse 1s infinite; }
+    
+    @keyframes pulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+    }
+    
+    .question-nav-grid {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 8px;
+    }
+    .q-nav-btn {
+        width: 40px;
+        height: 40px;
+        border: 2px solid #e2e8f0;
+        border-radius: 8px;
+        background: white;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    .q-nav-btn:hover { border-color: #667eea; background: #f7fafc; }
+    .q-nav-btn.answered { background: #667eea; color: white; border-color: #667eea; }
+    .q-nav-btn.current { background: #48bb78; color: white; border-color: #48bb78; box-shadow: 0 0 0 3px rgba(72, 187, 120, 0.3); }
+    .q-nav-btn.not-answered { background: #fed7d7; border-color: #fc8181; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="timer-display" id="timer">
+    <i class="fas fa-clock me-2"></i>
+    <span id="timer-value">{{ (remaining // 60)|int }}:{{ (remaining % 60)|int|string.rjust(2, '0') }}</span>
+</div>
+
+<div class="container-fluid py-4">
+    <div class="exam-container">
+        <!-- Question Navigation Panel -->
+        <div class="question-panel">
+            <div class="card sticky-top" style="top: 100px;">
+                <div class="card-header bg-primary text-white">
+                    <h6 class="mb-0">
+                        <i class="fas fa-th me-2"></i>Questions
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="question-nav-grid mb-3" id="questionNav">
+                        {% for q in questions %}
+                        <button class="q-nav-btn {% if q.id in answers and answers[q.id] %}answered{% elif q.id in answers and not answers[q.id] %}not-answered{% endif %} {% if loop.index == 1 %}current{% endif %}"
+                                data-question="{{ q.id }}" onclick="goToQuestion({{ q.id }})">
+                            {{ loop.index }}
+                        </button>
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <small class="text-muted">
+                            <i class="fas fa-info-circle me-1"></i>Legend:
+                        </small>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <div class="d-flex align-items-center">
+                            <span style="width:20px;height:20px;background:#667eea;border-radius:4px;"></span>
+                            <small class="ms-1">Answered</small>
+                        </div>
+                        <div class="d-flex align-items-center">
+                            <span style="width:20px;height:20px;background:#48bb78;border-radius:4px;"></span>
+                            <small class="ms-1">Current</small>
+                        </div>
+                        <div class="d-flex align-items-center">
+                            <span style="width:20px;height:20px;background:#fed7d7;border-radius:4px;"></span>
+                            <small class="ms-1">Unanswered</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <button class="btn btn-success w-100" onclick="submitExam()">
+                        <i class="fas fa-paper-plane me-2"></i>Submit Exam
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Question Area -->
+        <div class="question-main">
+            <form id="examForm" method="POST" action="{{ url_for('submit_exam', exam_id=exam.id) }}">
+                {% for q in questions %}
+                <div class="question-card {% if loop.index == 1 %}active{% endif %}" 
+                     id="question-{{ q.id }}" 
+                     style="{% if loop.index > 1 %}display:none;{% endif %}">
+                    
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <span class="badge bg-primary">
+                                <i class="fas fa-question-circle me-1"></i>
+                                Question {{ loop.index }} of {{ questions|length }}
+                            </span>
+                            <span class="badge bg-warning text-dark">
+                                <i class="fas fa-star me-1"></i>{{ q.marks }} mark{% if q.marks > 1 %}s{% endif %}
+                            </span>
+                        </div>
+                        <div class="card-body">
+                            <h5 class="question-text mb-4">{{ q.question_text }}</h5>
+                            
+                            <div class="options-list">
+                                <label class="option-item {% if answers.get(q.id) == 'A' %}selected{% endif %}">
+                                    <input type="radio" name="answer_{{ q.id }}" value="A" 
+                                           {% if answers.get(q.id) == 'A' %}checked{% endif %}
+                                           onchange="selectOption({{ q.id }}, 'A')">
+                                    <span class="option-marker">A</span>
+                                    <span class="option-text">{{ q.option_a }}</span>
+                                </label>
+                                
+                                <label class="option-item {% if answers.get(q.id) == 'B' %}selected{% endif %}">
+                                    <input type="radio" name="answer_{{ q.id }}" value="B" 
+                                           {% if answers.get(q.id) == 'B' %}checked{% endif %}
+                                           onchange="selectOption({{ q.id }}, 'B')">
+                                    <span class="option-marker">B</span>
+                                    <span class="option-text">{{ q.option_b }}</span>
+                                </label>
+                                
+                                <label class="option-item {% if answers.get(q.id) == 'C' %}selected{% endif %}">
+                                    <input type="radio" name="answer_{{ q.id }}" value="C" 
+                                           {% if answers.get(q.id) == 'C' %}checked{% endif %}
+                                           onchange="selectOption({{ q.id }}, 'C')">
+                                    <span class="option-marker">C</span>
+                                    <span class="option-text">{{ q.option_c }}</span>
+                                </label>
+                                
+                                <label class="option-item {% if answers.get(q.id) == 'D' %}selected{% endif %}">
+                                    <input type="radio" name="answer_{{ q.id }}" value="D" 
+                                           {% if answers.get(q.id) == 'D' %}checked{% endif %}
+                                           onchange="selectOption({{ q.id }}, 'D')">
+                                    <span class="option-marker">D</span>
+                                    <span class="option-text">{{ q.option_d }}</span>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="card-footer d-flex justify-content-between">
+                            {% if loop.index > 1 %}
+                            <button type="button" class="btn btn-secondary" onclick="prevQuestion({{ q.id }})">
+                                <i class="fas fa-arrow-left me-2"></i>Previous
+                            </button>
+                            {% else %}
+                            <div></div>
+                            {% endif %}
+                            
+                            {% if loop.index < questions|length %}
+                            <button type="button" class="btn btn-primary" onclick="nextQuestion({{ q.id }})">
+                                Next<i class="fas fa-arrow-right ms-2"></i>
+                            </button>
+                            {% else %}
+                            <button type="button" class="btn btn-success" onclick="submitExam()">
+                                <i class="fas fa-check me-2"></i>Finish
+                            </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentQuestionId = {{ questions[0].id if questions else 0 }};
+    const totalQuestions = {{ questions|length }};
+    let timeRemaining = {{ remaining }};
+    let timerInterval;
+
+    // Timer
+    function updateTimer() {
+        const minutes = Math.floor(timeRemaining / 60);
+        const seconds = timeRemaining % 60;
+        document.getElementById('timer-value').textContent = 
+            minutes + ':' + (seconds < 10 ? '0' : '') + seconds;
+        
+        const timerEl = document.getElementById('timer');
+        if (timeRemaining <= 60) {
+            timerEl.classList.add('timer-danger');
+            timerEl.classList.remove('timer-warning');
+        } else if (timeRemaining <= 300) {
+            timerEl.classList.add('timer-warning');
+        }
+        
+        if (timeRemaining <= 0) {
+            clearInterval(timerInterval);
+            alert('Time is up! Your exam will be submitted.');
+            document.getElementById('examForm').submit();
+        }
+        timeRemaining--;
+    }
+    
+    timerInterval = setInterval(updateTimer, 1000);
+
+    // Question Navigation
+    function goToQuestion(questionId) {
+        document.querySelectorAll('.question-card').forEach(el => el.style.display = 'none');
+        document.getElementById('question-' + questionId).style.display = 'block';
+        
+        document.querySelectorAll('.q-nav-btn').forEach(el => el.classList.remove('current'));
+        document.querySelector(`[data-question="${questionId}"]`).classList.add('current');
+        
+        currentQuestionId = questionId;
+    }
+
+    function nextQuestion(currentId) {
+        const questions = {{ questions|tojson }};
+        const currentIndex = questions.findIndex(q => q.id === currentId);
+        if (currentIndex < questions.length - 1) {
+            goToQuestion(questions[currentIndex + 1].id);
+        }
+    }
+
+    function prevQuestion(currentId) {
+        const questions = {{ questions|tojson }};
+        const currentIndex = questions.findIndex(q => q.id === currentId);
+        if (currentIndex > 0) {
+            goToQuestion(questions[currentIndex - 1].id);
+        }
+    }
+
+    function selectOption(questionId, option) {
+        // Save to server
+        fetch('/student/exam/{{ exam.id }}/save-answer', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ question_id: questionId, selected_option: option })
+        });
+        
+        // Update UI
+        const navBtn = document.querySelector(`[data-question="${questionId}"]`);
+        navBtn.classList.add('answered');
+        navBtn.classList.remove('not-answered');
+        
+        // Update option styling
+        const options = document.querySelectorAll(`#question-${questionId} .option-item`);
+        options.forEach(opt => {
+            opt.classList.remove('selected');
+            if (opt.querySelector('input').value === option) {
+                opt.classList.add('selected');
+            }
+        });
+    }
+
+    function submitExam() {
+        const unanswered = document.querySelectorAll('.q-nav-btn:not(.answered)').length;
+        if (unanswered > 0) {
+            if (!confirm(`You have ${unanswered} unanswered question(s). Are you sure you want to submit?`)) {
+                return;
+            }
+        } else {
+            if (!confirm('Are you sure you want to submit your exam?')) {
+                return;
+            }
+        }
+        clearInterval(timerInterval);
+        document.getElementById('examForm').submit();
+    }
+</script>
+{% endblock %}
